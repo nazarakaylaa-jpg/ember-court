@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember Court — Duel of the Lantern Kings</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif; color: #f5e9d3;
+    background:
+      radial-gradient(1100px 520px at 50% -8%, #5a2c14 0%, transparent 60%),
+      radial-gradient(900px 600px at 50% 115%, #123a3f 0%, transparent 62%),
+      linear-gradient(180deg, #1a0f14 0%, #241118 45%, #0d1b1e 100%);
+    user-select: none;
+  }
+  #app { height: 100%; display: flex; }
+  /* ---------- side log ---------- */
+  #side { width: 238px; flex: none; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px;
+    background: linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,.25)); border-right: 2px solid #6b4423; }
+  #side h1 { font-size: 25px; letter-spacing: 2px; color: #ffb45e; text-shadow: 0 2px 10px #000; line-height: 1.05; }
+  #side .sub { font-size: 12.5px; font-style: italic; color: #d8c49a; line-height: 1.35; }
+  #roundBox { background: rgba(255,180,94,.12); border: 1px solid #8a5a2b; border-radius: 10px; padding: 8px 10px; text-align: center; }
+  #roundBox b { font-size: 21px; color: #ffd23c; }
+  #log { flex: 1; overflow: hidden; font-size: 12.5px; line-height: 1.45; color: #e8dcc0;
+    background: rgba(0,0,0,.35); border: 1px solid #4a3421; border-radius: 10px; padding: 9px 10px; }
+  #log div { margin-bottom: 5px; }
+  #log .combo { color: #ffd23c; font-weight: bold; }
+  .keys { font-size: 11.5px; color: #bfae8d; line-height: 1.5; }
+  .keys b { color: #ffd9a0; background: #3a2817; border: 1px solid #6b4423; border-radius: 4px; padding: 0 5px; }
+  /* ---------- table ---------- */
+  #table { flex: 1; display: flex; flex-direction: column; padding: 10px 18px 8px; position: relative; min-width: 0; }
+  .bar { display: flex; align-items: center; gap: 16px; }
+  .portrait { width: 86px; height: 86px; flex: none; border-radius: 50%; display: grid; place-items: center;
+    font-size: 46px; border: 3px solid #c98a3d; box-shadow: 0 0 26px rgba(255,140,50,.45), inset 0 0 22px rgba(0,0,0,.7); position: relative; }
+  #rivalPortrait { background: radial-gradient(circle at 50% 35%, #6e2430, #2a0d16 72%); }
+  #playerPortrait { background: radial-gradient(circle at 50% 35%, #14606b, #082a30 72%); width: 74px; height: 74px; font-size: 40px; }
+  .portrait.shake { animation: shake .45s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px) rotate(-3deg)} 45%{transform:translateX(6px)} 70%{transform:translateX(-4px)} }
+  .who { min-width: 300px; }
+  .who .name { font-size: 27px; font-weight: bold; letter-spacing: 1px; text-shadow: 0 2px 8px #000; }
+  .who .title { font-size: 13.5px; font-style: italic; color: #d8c49a; }
+  .hpwrap { margin-top: 5px; width: 340px; height: 30px; background: #1c0d10; border: 2px solid #8a5a2b; border-radius: 9px; position: relative; overflow: hidden; }
+  .hpfill { height: 100%; transition: width .6s ease; }
+  #rivalHpFill { background: linear-gradient(90deg, #b3232e, #ff5a3c); }
+  #playerHpFill { background: linear-gradient(90deg, #0e7d6b, #39d98a); }
+  .hptext { position: absolute; inset: 0; display: grid; place-items: center; font-size: 19px; font-weight: bold; text-shadow: 0 1px 4px #000; }
+  .shieldTag { font-size: 17px; font-weight: bold; color: #9adcff; background: rgba(30,90,130,.45);
+    border: 1.5px solid #4aa3d8; border-radius: 8px; padding: 4px 10px; white-space: nowrap; }
+  .shieldTag:empty { display: none; }
+  #rivalHand { display: flex; gap: 7px; margin-left: auto; align-items: center; }
+  .back { width: 58px; height: 84px; border-radius: 8px; border: 2px solid #c98a3d; flex: none;
+    background: repeating-linear-gradient(45deg, #3d1626 0 7px, #57203a 7px 14px);
+    display: grid; place-items: center; font-size: 26px; color: #ffb45e; box-shadow: 0 4px 10px rgba(0,0,0,.55); }
+  .pileInfo { font-size: 14px; color: #d8c49a; text-align: center; line-height: 1.5; white-space: nowrap; }
+  #chain { display:flex; gap:8px; align-items:center; font-size:14px; color:#d8c49a; }
+  #chain .chip { border:1.5px solid #6b4423; border-radius:8px; padding:4px 9px; background:rgba(0,0,0,.4); white-space:nowrap; }
+  #chain .chip b { font-size:16px; }
+  .pileInfo b { color: #ffd23c; font-size: 17px; }
+  /* arena */
+  #arena { flex: 1; display: flex; align-items: center; justify-content: center; gap: 42px; position: relative; min-height: 0; }
+  #arena::before { content: ''; position: absolute; width: 620px; height: 240px; border-radius: 50%;
+    border: 2px dashed rgba(255,180,94,.35); background: radial-gradient(ellipse at center, rgba(255,150,60,.13), transparent 70%); }
+  .playedSlot { text-align: center; position: relative; z-index: 1; }
+  .playedSlot .slotLabel { font-size: 13px; letter-spacing: 2px; color: #d8c49a; margin-bottom: 6px; text-shadow: 0 1px 4px #000; }
+  .emptySlot { width: 118px; height: 168px; border: 2px dashed rgba(255,217,160,.4); border-radius: 12px;
+    display: grid; place-items: center; color: rgba(245,233,211,.55); font-style: italic; font-size: 14px; padding: 10px; }
+  #vs { font-size: 34px; font-weight: bold; color: #ffb45e; text-shadow: 0 0 18px rgba(255,120,40,.8); z-index: 1; }
+  #comboBanner { position: absolute; top: 6px; left: 50%; transform: translateX(-50%) scale(1); z-index: 5;
+    background: linear-gradient(90deg, #7a2d08, #c65a12, #7a2d08); border: 2px solid #ffd23c; border-radius: 12px;
+    padding: 9px 26px; font-size: 24px; font-weight: bold; letter-spacing: 1px; color: #fff3d6;
+    box-shadow: 0 8px 30px rgba(0,0,0,.6), 0 0 34px rgba(255,170,40,.55); white-space: nowrap; display: none; }
+  #comboBanner.show { display: block; animation: pop .45s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes pop { from { transform: translateX(-50%) scale(.4); opacity: 0; } }
+  /* player zone */
+  #playerZone { display: flex; align-items: flex-end; gap: 16px; }
+  #hand { display: flex; gap: 10px; justify-content: center; flex: 1; min-height: 204px; align-items: flex-end; }
+  /* ---------- cards ---------- */
+  .card { width: 140px; height: 200px; border-radius: 13px; position: relative; flex: none; cursor: pointer;
+    border: 3px solid var(--c); color: #241408; padding: 8px 9px; display: flex; flex-direction: column;
+    background: linear-gradient(165deg, #fff6df 0%, #f3dfae 55%, #e2c07c 100%);
+    box-shadow: 0 8px 18px rgba(0,0,0,.6); transition: transform .16s ease, box-shadow .16s ease; }
+  .card:hover { transform: translateY(-16px) scale(1.05); box-shadow: 0 18px 30px rgba(0,0,0,.65), 0 0 22px var(--c); z-index: 3; }
+  .card.unaffordable { filter: grayscale(.75) brightness(.62); cursor: not-allowed; }
+  .card.unaffordable:hover { transform: none; }
+  .card .cost { position: absolute; top: -11px; left: -11px; width: 40px; height: 40px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe9a8, #e08a1e 70%); border: 2.5px solid #7a4a08;
+    display: grid; place-items: center; font-size: 22px; font-weight: bold; color: #3a1e02; box-shadow: 0 3px 8px rgba(0,0,0,.5); }
+  .card .suitGlyph { text-align: center; font-size: 44px; line-height: 1; color: var(--c); text-shadow: 0 2px 0 rgba(0,0,0,.18); margin-top: 4px; }
+  .card .cname { text-align: center; font-size: 17.5px; font-weight: bold; line-height: 1.12; min-height: 40px; display: grid; place-items: center; }
+  .card .amount { text-align: center; font-size: 30px; font-weight: bold; line-height: 1.05; }
+  .card .kind { text-align: center; font-size: 12px; letter-spacing: 2.5px; font-weight: bold; color: #6b4a1e; text-transform: uppercase; }
+  .card .flavour { text-align: center; font-size: 11.5px; font-style: italic; color: #5d4526; margin-top: auto; line-height: 1.25; }
+  .card .keyHint { position: absolute; bottom: 5px; right: 8px; font-size: 11px; font-weight: bold; color: #8a6a35;
+    border: 1px solid #b08d4f; border-radius: 4px; padding: 0 4px; background: rgba(255,255,255,.4); }
+  .card.small { width: 118px; height: 168px; cursor: default; }
+  .card.small:hover { transform: none; }
+  .card.small .suitGlyph { font-size: 36px; } .card.small .amount { font-size: 25px; } .card.small .cname { font-size: 15px; min-height: 34px; }
+  .card.flyIn { animation: flyIn .5s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes flyIn { from { transform: translateY(46px) rotate(-5deg) scale(.7); opacity: 0; } }
+  /* controls */
+  #controls { display: flex; flex-direction: column; gap: 9px; align-items: center; padding-bottom: 4px; }
+  #energy { font-size: 15px; color: #d8c49a; text-align: center; }
+  #energy .orbs { font-size: 27px; letter-spacing: 3px; color: #ffd23c; text-shadow: 0 0 12px rgba(255,190,40,.8); line-height: 1.15; }
+  #energy .orbs .spent { color: #57452a; text-shadow: none; }
+  button { font-family: inherit; cursor: pointer; border-radius: 12px; font-weight: bold; }
+  #endTurn { font-size: 21px; padding: 14px 30px; color: #2a1502; border: 2.5px solid #ffd23c;
+    background: linear-gradient(180deg, #ffc95e, #e08a1e); box-shadow: 0 6px 20px rgba(0,0,0,.55), 0 0 20px rgba(255,170,40,.4); }
+  #endTurn:hover:not(:disabled) { filter: brightness(1.12); }
+  #endTurn:disabled { filter: grayscale(.8) brightness(.6); cursor: wait; }
+  #newDuel { font-size: 13.5px; padding: 7px 16px; background: rgba(0,0,0,.4); color: #ffd9a0; border: 1.5px solid #8a5a2b; }
+  .floater { position: absolute; z-index: 9; font-size: 38px; font-weight: bold; pointer-events: none;
+    text-shadow: 0 2px 6px #000; animation: floatUp 1.25s ease-out forwards; }
+  @keyframes floatUp { from { transform: translateY(0) scale(.7); opacity: 0; } 18% { opacity: 1; transform: translateY(-14px) scale(1.15); } to { transform: translateY(-84px); opacity: 0; } }
+  /* ---------- overlays ---------- */
+  .overlay { position: fixed; inset: 0; z-index: 20; display: none; place-items: center; text-align: center;
+    background: radial-gradient(900px 560px at 50% 32%, rgba(122,45,8,.72), rgba(8,4,10,.985) 72%); padding: 20px; }
+  .overlay.show { display: grid; }
+  .overlay h1 { font-size: 92px; letter-spacing: 7px; line-height: 1; color: #ffb45e;
+    text-shadow: 0 0 42px rgba(255,120,30,.75), 0 5px 0 #5a2408, 0 10px 30px #000; }
+  .overlay h2 { font-size: 30px; letter-spacing: 4px; color: #ffd9a0; margin-top: 8px; font-style: italic; font-weight: normal; }
+  .overlay .rule { font-size: 20px; max-width: 820px; margin: 18px auto 4px; line-height: 1.45; color: #f5e9d3; }
+  .overlay .rule b { color: #ffd23c; }
+  .fan { display: flex; justify-content: center; margin: 16px 0 6px; }
+  .fan .card { margin: 0 -7px; width:134px; height:192px; cursor: default; }
+  .fan .card:nth-child(1){transform:rotate(-11deg) translateY(14px)} .fan .card:nth-child(2){transform:rotate(-5deg)}
+  .fan .card:nth-child(3){transform:translateY(-8px); z-index:2} .fan .card:nth-child(4){transform:rotate(5deg)}
+  .fan .card:nth-child(5){transform:rotate(11deg) translateY(14px)}
+  .bigBtn { font-size: 27px; padding: 16px 54px; margin-top: 18px; color: #2a1502; border: 3px solid #ffd23c;
+    background: linear-gradient(180deg, #ffd98a, #e08a1e); box-shadow: 0 10px 34px rgba(0,0,0,.6), 0 0 30px rgba(255,170,40,.5); }
+  .bigBtn:hover { filter: brightness(1.13); }
+  .legend { display: flex; gap: 22px; justify-content: center; margin-top: 16px; font-size: 15px; color: #e8dcc0; flex-wrap: wrap; }
+  .legend b { font-size: 19px; }
+  .overlay .finalStats { font-size: 21px; margin-top: 14px; color: #ffd9a0; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div>
+      <h1>EMBER<br>COURT</h1>
+      <div class="sub">Duel of the Lantern Kings.<br>Chain 3 of a suit = Court Combo.</div>
+    </div>
+    <div id="roundBox">ROUND <b id="roundNum">1</b><br><span id="turnLabel" style="font-size:13px;color:#d8c49a">Your turn</span></div>
+    <div id="log" aria-live="polite"></div>
+    <div class="keys"><b>Click</b> or <b>1</b>–<b>8</b> play a card<br><b>Enter</b> end turn &nbsp; <b>R</b> new duel</div>
+  </aside>
+  <main id="table">
+    <div class="bar">
+      <div class="portrait" id="rivalPortrait">♜</div>
+      <div class="who">
+        <div class="name">King Vesskar</div>
+        <div class="title">the Ashen Lantern King — he strikes back</div>
+        <div class="hpwrap"><div class="hpfill" id="rivalHpFill"></div><div class="hptext" id="rivalHpText"></div></div>
+      </div>
+      <div class="shieldTag" id="rivalShield"></div>
+      <div id="rivalHand"></div>
+      <div class="pileInfo">Rival deck<br><b id="rivalDeck">0</b></div>
+    </div>
+
+    <div id="arena">
+      <div id="comboBanner"></div>
+      <div class="playedSlot"><div class="slotLabel">KING VESSKAR PLAYED</div><div id="rivalPlayed"></div></div>
+      <div id="vs">VS</div>
+      <div class="playedSlot"><div class="slotLabel">YOU PLAYED</div><div id="playerPlayed"></div></div>
+    </div>
+
+    <div class="bar" style="margin-bottom:2px">
+      <div class="portrait" id="playerPortrait">♞</div>
+      <div class="who">
+        <div class="name" style="font-size:23px">You</div>
+        <div class="title">Keeper of the Ember Court</div>
+        <div class="hpwrap" style="width:300px;height:27px"><div class="hpfill" id="playerHpFill"></div><div class="hptext" id="playerHpText" style="font-size:17px"></div></div>
+      </div>
+      <div class="shieldTag" id="playerShield"></div>
+      <div id="chain" title="Play 3 cards of one suit in a turn to ignite its Court Combo"></div>
+      <div class="pileInfo" style="margin-left:auto">Your deck <b id="playerDeck">0</b><br>Discard <b id="playerDiscard">0</b></div>
+    </div>
+
+    <div id="playerZone">
+      <div id="hand"></div>
+      <div id="controls">
+        <div id="energy">LANTERN ENERGY<div class="orbs" id="orbs"></div></div>
+        <button id="endTurn">End Turn ⏎</button>
+        <button id="newDuel">New duel (R)</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="overlay" id="titleOverlay">
+  <div>
+    <h1>EMBER COURT</h1>
+    <h2>— Duel of the Lantern Kings —</h2>
+    <div class="fan" id="titleFan"></div>
+    <p class="rule">Spend lantern-energy to play suit cards that <b>strike, guard, mend and draw</b> —
+      chain <b>3 cards of one suit</b> in a turn to ignite a <b>Court Combo</b>, and burn King Vesskar's
+      lantern down before he burns yours.</p>
+    <button class="bigBtn" id="startBtn">Light the Lanterns — Play</button>
+    <div class="legend" id="suitLegend"></div>
+    <p style="margin-top:12px;font-size:14px;color:#bfae8d">Click a card or press 1–8 · Enter ends your turn · the King answers every round</p>
+  </div>
+</div>
+
+<div class="overlay" id="endOverlay">
+  <div>
+    <h1 id="endTitle">VICTORY</h1>
+    <h2 id="endSub"></h2>
+    <div class="fan" id="endFan"></div>
+    <div class="finalStats" id="endStats"></div>
+    <button class="bigBtn" id="againBtn">Duel Again</button>
+    <p style="margin-top:12px;font-size:14px;color:#bfae8d">or press R for a new duel</p>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
